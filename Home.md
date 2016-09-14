@@ -50,6 +50,13 @@ App
       DataTable
 ```
 
+#i18N
+In order to translate strings you must consider:
+
+ 1. i18N is a utility packed with d2, it is configured in the **app.js** where the *properties* files are loaded.
+ 2. Those property files are loaded dinamically from the d2 boostrap function (init), thus the **webpack.config.js** and the **package.json** have been modified copy and serve those files under the *i18n* folder.
+ 3. Any component with **Translate** mixin gets a *getTranslation* function that it is the only you must use in order to translate your strings. That mixin assumes your component can access to **context.d2** so your root component cannot add that mixin.
+
 #Useful links
 
  - d2: d2 js library that wraps every dhis2 endpoint to ease js development.
