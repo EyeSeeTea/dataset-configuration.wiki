@@ -53,9 +53,80 @@ App
 #i18N
 In order to translate strings you must consider:
 
- 1. i18N is a utility packed with d2, it is configured in the **app.js** where the *properties* files are loaded.
- 2. Those property files are loaded dinamically from the d2 boostrap function (init), thus the **webpack.config.js** and the **package.json** have been modified copy and serve those files under the *i18n* folder.
- 3. Any component with **Translate** mixin gets a *getTranslation* function that it is the only you must use in order to translate your strings. That mixin assumes your component can access to **context.d2** so your root component cannot add that mixin.
+ - i18N is a utility packed with d2, it is configured in the **app.js** where the *properties* files are loaded.
+
+**app.js**
+
+	function configI18n(userSettings) {
+	    const uiLocale = userSettings.keyUiLocale;
+
+	    if (uiLocale !== 'en') {
+	        // Add the language sources for the preferred locale
+	        config.i18n.sources.add(`./i18n/i18n_module_${uiLocale}.properties`);
+	    }
+
+	    // Add english as locale for all cases (either as primary or fallback)
+	    config.i18n.sources.add('./i18n/i18n_module_en.properties');
+	}
+    //...
+	getManifest('./manifest.webapp')
+    .then(manifest => {
+        const baseUrl = process.env.NODE_ENV === 'production' ? manifest.getBaseUrl() : dhisDevConfig.baseUrl;
+        config.baseUrl = `${baseUrl}/api`;
+    })
+    .then(getUserSettings)
+    .then(configI18n)
+    .then(init)
+    .then(startApp)
+    .catch(log.error.bind(log));
+
+ - Those property files are loaded dinamically from the d2 boostrap function (init), thus the **webpack.config.js** and the **package.json** have been modified copy and serve those files under the *i18n* folder.
+
+**webpack.config.js**
+
+    devServer: {
+        progress: true,
+        colors: true,
+        port: 8081,
+        inline: true,
+        compress: true,
+        proxy: [
+            ...
+            { path: '/i18n/*', target: 'http://localhost:8081/src', bypass: log },
+        ],
+    }
+
+**package.json**:
+
+    "scripts": {
+        "postbuild": "cp src/i18n build/ ..."
+        ...
+    }
+
+ - Any component with **Translate** mixin gets a *getTranslation* function that it is the only you must use in order to translate your strings. That mixin assumes your component can access to **context.d2** so your root component cannot add that mixin.
+
+**SearchBox.component.js**
+	import Translate from 'd2-ui/lib/i18n/Translate.mixin';
+	...
+
+	const SearchBox = React.createClass({
+	    ...
+
+	    mixins: [ObservedEvents, Translate],
+
+	    ...
+
+	    render() {
+	        return (
+	            <div className="search-list-items">
+	                <TextField
+	                    hintText={`${this.getTranslation('search_by_name')}`}
+	                />
+	            </div>
+	        );
+	    }
+	}    
+
 
 #Useful links
 
