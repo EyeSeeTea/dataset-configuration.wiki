@@ -136,3 +136,22 @@ In order to translate strings you must consider:
  - d2-ui: a set of ui components (based on material-ui project ) that should be reused to build dhis2 apps.
     - https://github.com/dhis2/d2-ui, highly recommended to clone the repo and check it out in order to review the samples.
 
+
+
+#Changing credentials for development database
+
+While working in development you will use the default account (admin/district) anytime you rely on the d2 api.
+This is just fine but you're going to need something different when your db does not have that account or the password is different from the default one.
+
+**webpack.config.js:**
+
+    dhisConfig = {
+        baseUrl: 'http://localhost:8080',
+        authorization: 'Basic YWRtaW46ZGlzdHJpY3Q=', // admin:district
+    };
+
+That **YWRtaW46ZGlzdHJpY3Q=** string corresponds to the base64 of *admin:district* so in order to change those credentials you need to encode your "user:password" using base64.
+
+In javascript this is really simple, just open your console and type:
+
+    btoa("admin:district")
